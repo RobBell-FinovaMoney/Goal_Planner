@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life Goals Planner — Finova Money</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#42B4E5;
+  --blue-dark:#2a96c8;
+  --blue-light:#e6f5fc;
+  --charcoal:#2D2A29;
+  --gold:#c9a84c;
+  --bg:#ffffff;
+  --bg2:#F2F1F0;
+  --bg3:#e8e6e3;
+  --border:rgba(0,0,0,0.09);
+  --border2:rgba(0,0,0,0.16);
+  --text:#2D2A29;
+  --text2:#5a5757;
+  --text3:#999;
+  --r:12px;--r-sm:8px;
+}
+body{font-family:'Montserrat',sans-serif;background:var(--bg2);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
+.serif{font-family:'Cormorant Garamond',Georgia,serif}
+
+/* ── Header ── */
+#header{background:var(--charcoal);border-bottom:none;padding:0 32px;position:sticky;top:0;z-index:100}
+.header-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.logo-img{height:28px;width:auto}
+.header-progress{flex:1;max-width:340px;display:none}
+.progress-label{font-size:11px;color:rgba(255,255,255,0.55);font-weight:400;margin-bottom:5px;letter-spacing:0.04em;text-align:center}
+.progress-bar-track{height:3px;background:rgba(255,255,255,0.2);border-radius:2px;overflow:hidden}
+.progress-bar-fill{height:100%;background:var(--blue);border-radius:2px;transition:width 0.4s ease}
+.header-right{display:flex;align-items:center;gap:10px}
+.btn-mygoals{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:500;padding:7px 16px;border-radius:20px;border:1.5px solid rgba(255,255,255,0.5);background:transparent;color:white;cursor:pointer;white-space:nowrap;transition:all 0.15s;letter-spacing:0.02em}
+.btn-mygoals:hover{background:rgba(255,255,255,0.12);border-color:white}
+.goals-badge-dot{width:18px;height:18px;background:var(--gold);color:white;border-radius:50%;font-size:10px;font-weight:600;display:none;align-items:center;justify-content:center;margin-left:-6px;margin-top:-10px;flex-shrink:0}
+
+/* ── Welcome Screen ── */
+#welcome{min-height:calc(100vh - 64px);display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.welcome-card{max-width:620px;width:100%;text-align:center;padding:0 24px}
+.welcome-logo{height:38px;width:auto;margin-bottom:0}
+.welcome-eyebrow{font-size:12px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--blue);margin-bottom:16px}
+.welcome-title{font-size:48px;font-weight:500;color:var(--text);line-height:1.1;margin-bottom:20px}
+.welcome-title span{color:var(--blue)}
+.welcome-body{font-size:16px;color:var(--text2);line-height:1.7;font-weight:300;margin-bottom:40px;max-width:480px;margin-left:auto;margin-right:auto}
+.welcome-steps{display:flex;gap:24px;justify-content:center;margin-bottom:44px;flex-wrap:wrap}
+.welcome-step{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:130px}
+.step-dot{width:36px;height:36px;background:var(--blue-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px}
+.step-label{font-size:12px;color:var(--text2);font-weight:400;text-align:center;line-height:1.4}
+.btn-begin{font-family:'Montserrat',sans-serif;font-size:16px;font-weight:500;padding:16px 44px;border-radius:8px;border:none;background:var(--blue);color:white;cursor:pointer;letter-spacing:0.03em;transition:all 0.2s;display:inline-flex;align-items:center;gap:10px}
+.btn-begin:hover{background:var(--blue-dark);transform:translateY(-1px)}
+.btn-begin-arrow{font-size:18px}
+.welcome-footer{margin-top:32px;font-size:12px;color:var(--text3)}
+
+/* ── Journey ── */
+#journey{display:none;padding:28px 32px 80px;max-width:960px;margin:0 auto}
+.journey-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;gap:12px;flex-wrap:wrap}
+.stage-indicator{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.stage-pip{width:8px;height:8px;border-radius:50%;background:var(--border2);transition:all 0.2s;cursor:pointer;flex-shrink:0}
+.stage-pip.done{background:var(--blue);opacity:0.45}
+.stage-pip.active{width:24px;border-radius:4px;background:var(--blue)}
+.stage-pip.has-goals{opacity:1}
+.stage-step-label{font-size:12px;color:var(--text3);margin-left:10px;white-space:nowrap}
+.journey-btns{display:flex;gap:8px;flex-shrink:0}
+.btn-back{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:400;padding:9px 18px;border-radius:7px;border:0.5px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;transition:all 0.15s}
+.btn-back:hover{background:var(--bg2)}
+.btn-next{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:500;padding:9px 22px;border-radius:7px;border:none;background:var(--blue);color:white;cursor:pointer;transition:all 0.15s;letter-spacing:0.02em}
+.btn-next:hover{background:var(--blue-dark)}
+
+/* ── Stage content ── */
+.stage-header{margin-bottom:18px}
+.stage-title{font-size:26px;font-weight:500;color:var(--text);margin-bottom:5px}
+.stage-desc{font-size:14px;color:var(--text2);font-weight:300}
+.stage-banner{border-radius:var(--r-sm);padding:13px 18px;margin-bottom:20px;font-size:14px;line-height:1.6;border-left:3px solid;display:none}
+
+/* ── Goals grid ── */
+.goals-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+
+/* ── Goal card ── */
+.goal-card{background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden;transition:border-color 0.15s,box-shadow 0.15s}
+.goal-card-top{padding:16px 18px 12px;cursor:pointer}
+.goal-card-top-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.goal-icon{font-size:22px;line-height:1}
+.goal-card-meta{display:flex;gap:6px;align-items:center}
+.selected-badge{font-size:11px;color:white;padding:2px 8px;border-radius:10px;font-weight:500;display:none}
+.expand-arrow{font-size:16px;color:var(--text3);transition:transform 0.2s;display:inline-block}
+.goal-card.open .expand-arrow{transform:rotate(90deg)}
+.goal-title{font-size:17px;font-weight:500;margin-bottom:6px;color:var(--text);line-height:1.25}
+.goal-desc-text{font-size:13px;color:var(--text2);line-height:1.55;font-weight:300}
+.goal-card-bar{border-top:0.5px solid var(--border);padding:10px 18px;display:flex;justify-content:space-between;align-items:center}
+.goal-card.open .goal-card-bar{display:none}
+.goal-card-expanded{border-top:0.5px solid var(--border);padding:14px 18px 16px;background:var(--bg2);display:none}
+.goal-card.open .goal-card-expanded{display:block}
+.btn-select{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;padding:5px 14px;border-radius:6px;cursor:pointer;letter-spacing:0.02em;transition:all 0.15s}
+.btn-primary{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:500;padding:8px 18px;border-radius:6px;cursor:pointer;border:none;letter-spacing:0.02em}
+.btn-notes-link{font-family:'Montserrat',sans-serif;font-size:12px;color:var(--text2);background:transparent;border:none;cursor:pointer;padding:5px 0}
+.field-label{font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--text2);display:block;margin-bottom:6px}
+textarea{font-family:'Montserrat',sans-serif;font-size:13px;padding:8px 12px;border-radius:6px;border:0.5px solid var(--border2);background:var(--bg);color:var(--text);line-height:1.5;width:100%;resize:vertical}
+textarea:focus{outline:none;box-shadow:0 0 0 2px rgba(42,172,226,0.3)}
+textarea:disabled{background:var(--bg3);opacity:0.5}
+input[type="range"]{width:100%;accent-color:var(--blue)}
+
+/* ── Income slider ── */
+.income-display{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.income-amount{font-family:'Cormorant Garamond',Georgia,serif;font-size:36px;font-weight:500}
+.income-per{font-size:13px;color:var(--text2)}
+.benchmark-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.benchmark-btn{font-family:'Montserrat',sans-serif;padding:8px 10px;border-radius:6px;cursor:pointer;text-align:left;border:1px solid var(--border2);background:var(--bg);transition:all 0.15s}
+.benchmark-label{font-size:12px;font-weight:500;margin-bottom:2px}
+.benchmark-amount{font-size:13px;font-weight:500;color:var(--text)}
+.benchmark-note{font-size:11px;color:var(--text2);line-height:1.4;margin-top:2px}
+.income-footnote{font-size:11px;color:var(--text3);font-style:italic;line-height:1.5;margin-bottom:14px}
+
+/* ── My Goals ── */
+#mygoals{display:none;padding:28px 32px 80px;max-width:960px;margin:0 auto}
+.mygoals-header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+.mygoals-title{font-size:26px;font-weight:500;margin-bottom:4px}
+.mygoals-sub{font-size:13px;color:var(--text2);font-weight:300}
+.btn-pdf{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:500;padding:10px 22px;border-radius:8px;cursor:pointer;border:none;background:var(--blue);color:white;letter-spacing:0.03em}
+.btn-return{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:400;padding:10px 16px;border-radius:8px;cursor:pointer;border:0.5px solid var(--border2);background:transparent;color:var(--text2)}
+.empty-state{text-align:center;padding:80px 20px;background:var(--bg);border-radius:var(--r);border:0.5px solid var(--border)}
+.empty-icon{font-size:36px;margin-bottom:12px}
+.empty-title{font-size:22px;font-weight:500;margin-bottom:8px}
+.empty-text{font-size:14px;color:var(--text2);font-weight:300;margin-bottom:20px}
+.btn-gold{font-family:'Montserrat',sans-serif;font-size:14px;font-weight:500;padding:10px 24px;border-radius:8px;cursor:pointer;border:none;background:var(--gold);color:white}
+.priority-list{display:flex;flex-direction:column;gap:10px}
+.priority-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--r);padding:16px 20px;display:flex;gap:16px;align-items:flex-start;transition:box-shadow 0.15s,opacity 0.15s}
+.priority-card.dragging{opacity:0.4;box-shadow:none}
+.priority-card.drag-over{box-shadow:0 0 0 2px var(--blue);border-color:var(--blue)}
+.rank-col{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:34px}
+.rank-badge{width:28px;height:28px;background:var(--gold);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.drag-handle{width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:grab;color:var(--text3);font-size:16px;border-radius:4px;transition:color 0.15s,background 0.15s;flex-shrink:0}
+.drag-handle:hover{color:var(--text2);background:var(--bg2)}
+.drag-handle:active{cursor:grabbing}
+.rank-btn{font-family:'Montserrat',sans-serif;font-size:14px;background:transparent;border:0.5px solid var(--border2);border-radius:4px;padding:1px 7px;cursor:pointer;color:var(--text2);line-height:1.4}
+.rank-btn:disabled{opacity:0.2;cursor:default}
+.priority-content{flex:1;min-width:0}
+.priority-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.priority-goal-icon{font-size:20px}
+.priority-title{font-size:18px;font-weight:500}
+.stage-pill{font-size:11px;font-weight:500;padding:2px 10px;border-radius:10px}
+.priority-desc{font-size:13px;color:var(--text2);margin-bottom:10px;line-height:1.55;font-weight:300}
+.income-highlight{margin-bottom:8px;padding:8px 12px;border-left:3px solid;border-radius:0 6px 6px 0}
+.income-hl-val{font-size:13px;font-weight:500}
+.income-hl-label{font-size:12px;color:var(--text2);margin-left:6px}
+.remove-btn{font-family:'Montserrat',sans-serif;font-size:20px;background:transparent;border:none;cursor:pointer;color:var(--text3);padding:0 4px;line-height:1;align-self:flex-start;flex-shrink:0}
+.star-btn{background:transparent;border:2px solid #e0e0e0;border-radius:8px;cursor:pointer;font-size:28px;line-height:1;padding:6px 8px;transition:all 0.15s;color:#ccc;align-self:flex-start;flex-shrink:0}
+.star-btn:hover{border-color:#f5a623;color:#f5a623;transform:scale(1.08)}
+.star-btn.starred{color:#f5a623;border-color:#f5a623;background:#fff8e6}
+.star-btn.maxed{cursor:not-allowed;opacity:0.3}
+.starred-divider{display:flex;align-items:center;gap:10px;margin:4px 0;font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3)}
+.starred-divider::before,.starred-divider::after{content:'';flex:1;height:0.5px;background:var(--border2)}
+.starred-section-label{white-space:nowrap}
+.star-counter{font-size:11px;color:var(--text3);font-weight:400;letter-spacing:0;text-transform:none;white-space:nowrap}
+.tip-box{margin-top:16px;padding:12px 16px;background:var(--bg);border-radius:var(--r-sm);border:0.5px solid var(--border);font-size:13px;color:var(--text2);line-height:1.5;font-weight:300}
+
+/* ── Print ── */
+#print-section{display:none}
+@media print{
+  #header,#welcome,#journey,#mygoals{display:none!important}
+  #print-section{display:block!important}
+  body{background:white}
+  .p-logo-bar{background:#ffffff;padding:10px 0;margin-bottom:20px;border-bottom:1px solid #e5e5e5;display:block}
+    .p-logo{height:26px;width:auto}
+  .p-title{font-family:Georgia,serif;font-size:26px;font-weight:400;margin-bottom:4px;color:#1a1a1a}
+  .p-sub{font-size:12px;color:#999;font-family:Helvetica,sans-serif;margin-bottom:32px}
+  .p-stage-header{font-size:10px;font-family:Helvetica,sans-serif;font-weight:bold;letter-spacing:0.12em;text-transform:uppercase;color:#aaa;margin:24px 0 10px;padding-bottom:5px;border-bottom:1px solid #e5e5e5}
+  .p-goal{margin-bottom:16px;padding:12px 16px;border:1px solid #e8e8e8;border-radius:8px;page-break-inside:avoid}
+  .p-goal-head{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+  .p-goal-rank{font-size:10px;font-family:Helvetica,sans-serif;background:#f0f0f0;color:#666;padding:2px 8px;border-radius:10px;font-weight:bold}
+  .p-goal-title{font-size:16px;font-weight:normal;color:#1a1a1a;font-family:Georgia,serif}
+  .p-goal-desc{font-size:12px;color:#666;line-height:1.6;font-family:Helvetica,sans-serif;margin-bottom:6px}
+  .p-notes-label{font-size:10px;font-family:Helvetica,sans-serif;font-weight:bold;letter-spacing:0.1em;text-transform:uppercase;color:#aaa;margin-bottom:3px}
+  .p-notes-text{font-size:12px;color:#333;line-height:1.6;font-family:Helvetica,sans-serif;font-style:italic;padding:7px 12px;background:#fafafa;border-left:3px solid #2AACE2;border-radius:0 4px 4px 0}
+  .p-income-box{margin-bottom:7px;padding:7px 12px;background:#e8f6fc;border-left:3px solid #2AACE2;border-radius:0 4px 4px 0;font-family:Helvetica,sans-serif;font-size:12px;color:#1a8cbf;font-weight:bold}
+  .p-star{font-size:11px;font-family:Helvetica,sans-serif;background:#fff8e6;color:#c47d00;padding:2px 8px;border-radius:10px;font-weight:bold;margin-left:6px}
+  .p-footer{margin-top:36px;padding-top:14px;border-top:1px solid #e5e5e5;font-size:11px;font-family:Helvetica,sans-serif;color:#ccc;text-align:center}
+}
+
+/* ── Mobile ── */
+@media(max-width:640px){
+  #header{padding:0 16px}
+  .logo-img{height:26px}
+  #welcome{padding:0 0 48px}
+  .welcome-title{font-size:34px}
+  .welcome-logo{height:34px;margin-bottom:36px}
+  #journey,#mygoals{padding:20px 16px 60px}
+  .goals-grid{grid-template-columns:1fr!important}
+  .benchmark-grid{grid-template-columns:1fr 1fr!important;gap:6px!important}
+  .income-amount{font-size:28px!important}
+  .priority-card{padding:14px;gap:10px}
+  .rank-col{min-width:28px}
+  .header-progress{display:none!important}
+  .journey-nav{gap:8px}
+}
+@media(max-width:400px){
+  .benchmark-grid{grid-template-columns:1fr!important}
+  .welcome-steps{gap:16px}
+}
+
+/* ── Mode select ── */
+#modeselect{display:none;min-height:calc(100vh - 64px);align-items:center;justify-content:center;padding:40px 24px}
+.mode-card-wrap{max-width:700px;width:100%;text-align:center}
+.mode-eyebrow{font-size:12px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--blue);margin-bottom:14px}
+.mode-title{font-size:32px;font-weight:500;color:var(--text);margin-bottom:8px;line-height:1.15}
+.mode-subtitle{font-size:15px;color:var(--text2);font-weight:300;margin-bottom:36px}
+.mode-options{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px}
+.mode-option{border:2px solid var(--border);border-radius:var(--r);padding:28px 24px;cursor:pointer;transition:all 0.18s;background:var(--bg);text-align:left}
+.mode-option:hover{border-color:var(--blue);box-shadow:0 0 0 3px rgba(66,180,229,0.12)}
+.mode-option.selected{border-color:var(--blue);box-shadow:0 0 0 3px rgba(66,180,229,0.15)}
+.mode-icon{font-size:32px;margin-bottom:12px;display:block}
+.mode-label{font-size:18px;font-weight:500;color:var(--text);margin-bottom:6px;font-family:'Montserrat',sans-serif}
+.mode-desc{font-size:13px;color:var(--text2);line-height:1.55;font-weight:300;margin-bottom:14px}
+.mode-pills{display:flex;gap:6px;flex-wrap:wrap}
+.mode-pill{font-size:11px;padding:3px 10px;border-radius:10px;font-weight:500;background:var(--bg2);color:var(--text2)}
+.mode-option:hover .mode-pill,.mode-option.selected .mode-pill{background:var(--blue-light);color:var(--blue)}
+.btn-mode-begin{font-family:'Montserrat',sans-serif;font-size:15px;font-weight:500;padding:14px 40px;border-radius:8px;border:none;background:var(--blue);color:white;cursor:pointer;letter-spacing:0.03em;transition:all 0.2s}
+.btn-mode-begin:hover{background:var(--blue-dark);transform:translateY(-1px)}
+.mode-back{margin-top:16px;font-family:'Montserrat',sans-serif;font-size:13px;color:var(--text3);background:transparent;border:none;cursor:pointer;padding:4px}
+.mode-back:hover{color:var(--text2)}
+@media(max-width:560px){
+  .mode-options{grid-template-columns:1fr}
+  .mode-title{font-size:24px}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="header">
+  <div class="header-inner">
+    <img class="logo-img" src="data:image/png;base64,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" alt="Finova Money">
+    <div class="header-progress" id="header-progress">
+      <div class="progress-label" id="progress-label">Step 1 of 8</div>
+      <div class="progress-bar-track"><div class="progress-bar-fill" id="progress-fill" style="width:12.5%"></div></div>
+    </div>
+    <div class="header-right">
+      <button class="btn-mygoals" id="btn-mygoals" onclick="showMyGoals()">My Goals</button>
+      <div class="goals-badge-dot" id="goals-dot"></div>
+    </div>
+  </div>
+</div>
+
+<!-- WELCOME -->
+<div id="welcome">
+  <div class="welcome-card">
+    <p class="welcome-eyebrow">Your Financial Future</p>
+    <h1 class="serif welcome-title">What does your <span>ideal life</span> look like?</h1>
+    <p class="welcome-body">This planner helps you explore, define and prioritise the financial goals that matter most to you — from building the foundations to the legacy you want to leave.</p>
+    <div class="welcome-steps">
+      <div class="welcome-step"><div class="step-dot">🔍</div><span class="step-label">Explore goals across 8 life themes</span></div>
+      <div class="welcome-step"><div class="step-dot">✏️</div><span class="step-label">Add personal notes and context to each</span></div>
+      <div class="welcome-step"><div class="step-dot">🎯</div><span class="step-label">Prioritise what matters most to you</span></div>
+      <div class="welcome-step"><div class="step-dot">📄</div><span class="step-label">Save as a PDF to share with your adviser</span></div>
+    </div>
+    <button class="btn-begin" onclick="showModeSelect()">
+      Choose Your Path <span class="btn-begin-arrow">→</span>
+    </button>
+    <p class="welcome-footer">Quick overview or full in-depth journey — you choose.</p>
+  </div>
+</div>
+
+
+<!-- MODE SELECT -->
+<div id="modeselect">
+  <div class="mode-card-wrap">
+    <p class="mode-eyebrow">Choose Your Experience</p>
+    <h2 class="serif mode-title">How would you like to explore your goals?</h2>
+    <p class="mode-subtitle">Pick the approach that suits you today. You can always come back and try the other.</p>
+    <div class="mode-options">
+      <div class="mode-option" id="mode-headline" onclick="selectMode('headline')">
+        <span class="mode-icon">⚡</span>
+        <div class="mode-label">Quick View</div>
+        <p class="mode-desc">A focused overview of the most important goals across every life stage. Fast, clear, and easy to complete in one sitting.</p>
+        <div class="mode-pills">
+          <span class="mode-pill">~5 mins</span>
+          <span class="mode-pill">24 goals</span>
+          <span class="mode-pill">8 themes</span>
+        </div>
+      </div>
+      <div class="mode-option selected" id="mode-detailed" onclick="selectMode('detailed')">
+        <span class="mode-icon">🔍</span>
+        <div class="mode-label">In Depth</div>
+        <p class="mode-desc">The full journey — every option explored, from financial foundations to what really drives you. For a richer, more complete picture.</p>
+        <div class="mode-pills">
+          <span class="mode-pill">~15 mins</span>
+          <span class="mode-pill">70+ goals</span>
+          <span class="mode-pill">8 themes</span>
+        </div>
+      </div>
+    </div>
+    <button class="btn-mode-begin" onclick="startSelectedMode()">Start My Journey →</button>
+    <br>
+    <button class="mode-back" onclick="showScreen('welcome')">← Back</button>
+  </div>
+</div>
+
+<!-- JOURNEY -->
+<div id="journey">
+  <div class="journey-nav">
+    <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
+      <div class="stage-indicator" id="stage-pips"></div>
+      <span class="stage-step-label" id="stage-step-label"></span>
+    </div>
+    <div class="journey-btns">
+      <button class="btn-back" id="btn-back" onclick="goBack()">← Back</button>
+      <button class="btn-next" id="btn-next" onclick="goNext()">Next →</button>
+    </div>
+  </div>
+  <div id="journey-content"></div>
+</div>
+
+<!-- MY GOALS -->
+<div id="mygoals">
+  <div id="mygoals-content"></div>
+</div>
+
+<!-- PRINT -->
+<div id="print-section"></div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+
+const STAGES=[
+  {id:'foundation',  label:'Foundation',         color:'#2D6A4F',light:'#D8F3DC',desc:'Building the basics of financial security'},
+  {id:'growth',      label:'Building Wealth',     color:'#1A4E8A',light:'#DBE9FF',desc:'Growing and investing for the future'},
+  {id:'family',      label:'Family & Protection', color:'#7B3FA0',light:'#EDD9FF',desc:'Protecting what matters most'},
+  {id:'aspirations', label:'Life Aspirations',    color:'#0D7377',light:'#CCEFF0',desc:'The life experiences and lifestyle you\'re really working towards'},
+  {id:'afterwork',   label:'Life After Work',     color:'#7C6B3F',light:'#F5EDD6',desc:'The freedom, purpose and richness of your next chapter'},
+  {id:'retirement',  label:'Retirement',          color:'#3D5A80',light:'#DDE8F4',desc:'Financial security and sustainability — ensuring your wealth supports you for the rest of your life'},
+  {id:'legacy',      label:'Legacy',              color:'#8B2252',light:'#FCE4EC',desc:'Leaving a lasting impact'},
+  {id:'drivers',     label:'What Drives You',     color:'#4A3728',light:'#EDE0D4',desc:'Understanding the values and motivations behind every financial decision'},
+];
+const STAGE_MAP=Object.fromEntries(STAGES.map(s=>[s.id,s]));
+const BANNERS={
+  aspirations:'<strong>Beyond the numbers.</strong> These aren\'t just financial goals — they\'re the life you\'re building your finances to support. The clearer you are about what you really want, the more powerful your financial plan becomes.',
+  afterwork:  '<strong>Your next chapter.</strong> Life after work isn\'t just about stopping — it\'s about starting something new. These goals are about how you want to live, not just what you need to fund.',
+  retirement: '<strong>The financial foundation of retirement.</strong> These goals are about security, sustainability and making sure your money outlasts you. Start with your income target — everything else flows from that number.',
+  drivers:    '<strong>What really drives you?</strong> The best financial plans are built on self-awareness, not just numbers. These prompts help you reflect honestly on the values and motivations that shape every financial decision you make.',
+};
+const GOALS=[
+  {id:'ef', stage:'foundation',icon:'🛡️',title:'Emergency Fund',         desc:'Build a safety net covering 3–6 months of living expenses to handle unexpected events without derailing your finances.'},
+  {id:'df', stage:'foundation',icon:'⛓️',title:'Debt Freedom',           desc:'Systematically clear high-interest debts — credit cards, personal loans — freeing up cash flow and reducing financial stress.'},
+  {id:'fh', stage:'foundation',icon:'🔑',title:'First Home Purchase',     desc:'Save for a deposit and step onto the property ladder, creating stability and beginning to build equity.'},
+  {id:'ps', stage:'foundation',icon:'🐣',title:'Start a Pension',         desc:'Begin pension contributions as early as possible to benefit from compound growth, tax relief, and employer contributions.'},
+  {id:'fp', stage:'foundation',icon:'☂️',title:'Financial Protection',    desc:'Put the right insurance in place — income protection, life cover, critical illness — to safeguard against life\'s uncertainties.'},
+  {id:'cs', stage:'foundation',icon:'⭐',title:'Strong Credit Profile',   desc:'Build and maintain a healthy credit score to access better mortgage rates, loan terms, and financial products.'},
+  {id:'ip', stage:'growth',    icon:'💼',title:'Investment Portfolio',    desc:'Build a diversified portfolio across ISAs, GIAs, and other vehicles to grow wealth ahead of inflation over time.'},
+  {id:'pp', stage:'growth',    icon:'🏘️',title:'Property Investment',     desc:'Invest in additional properties to generate rental income and benefit from long-term capital appreciation.'},
+  {id:'te', stage:'growth',    icon:'📊',title:'Tax Efficiency',          desc:'Maximise use of tax-efficient allowances — ISA, pension, CGT annual exemption — to keep more of what you earn.'},
+  {id:'bo', stage:'growth',    icon:'🚀',title:'Business Ownership',      desc:'Build or invest in a business to create additional income streams and long-term capital value.'},
+  {id:'pi', stage:'growth',    icon:'💰',title:'Passive Income Streams',  desc:'Develop multiple sources of income that work while you sleep — dividends, rental income, royalties, and more.'},
+  {id:'cg', stage:'growth',    icon:'📚',title:'Career & Earnings Growth',desc:'Invest in skills, qualifications, and opportunities to maximise your earning potential throughout your working life.'},
+  {id:'fi', stage:'growth',    icon:'🗺️',title:'Financial Independence',  desc:'Build enough wealth that work becomes a choice, not a necessity — sometimes called financial independence or FIRE.'},
+  {id:'ce', stage:'family',    icon:'🎓',title:'Children\'s Education',    desc:'Save specifically for education costs — school fees, university, vocational training — to give your children the best start.'},
+  {id:'fam',stage:'family',    icon:'🏡',title:'Family Home',              desc:'Upsize or relocate to a home that suits your growing family\'s needs, with the space and stability for the long term.'},
+  {id:'li', stage:'family',    icon:'❤️',title:'Protect Your Family',      desc:'Ensure your family is secure if the worst happens — life insurance, wills, trusts, and lasting powers of attorney.'},
+  {id:'cc', stage:'family',    icon:'👶',title:'Childcare & Parental Leave',desc:'Plan financially for childcare costs and any periods away from work following the birth or adoption of children.'},
+  {id:'mp', stage:'family',    icon:'💍',title:'Marriage or Partnership',  desc:'Plan for the financial aspects of marriage or civil partnership, including joint finances, property, and legal protections.'},
+  {id:'ap', stage:'family',    icon:'👪',title:'Supporting Ageing Parents',desc:'Plan for the possibility of financially supporting or contributing to the care of elderly parents as they age.'},
+  {id:'bt', stage:'aspirations',icon:'⏳',title:'Buying Back Your Time',        desc:'The ability to choose how you spend each day — not working more than you want, never feeling trapped by a salary. What would you do with a truly free week?'},
+  {id:'sh', stage:'aspirations',icon:'🏠',title:'A Second Home or Retreat',     desc:'A holiday cottage, coastal flat, mountain chalet, or overseas apartment — somewhere that is purely yours to escape to, share, and eventually pass on.'},
+  {id:'la', stage:'aspirations',icon:'🌍',title:'Living Abroad',                desc:'Experiencing life in another country — a different culture, climate, pace, and cost of living. Whether for a year or forever, what would that look like for you?'},
+  {id:'mfs',stage:'aspirations',icon:'😌',title:'A Life Without Money Stress',  desc:'Never again lying awake worrying about bills, cash flow, or financial shocks. What would it mean to you to genuinely stop worrying about money?'},
+  {id:'hi', stage:'aspirations',icon:'🏃',title:'Investing in Your Health',     desc:'Private healthcare, longevity planning, personal training, therapy, nutrition — treating your health as your most important long-term investment.'},
+  {id:'bs2',stage:'aspirations',icon:'🧳',title:'A Big Sabbatical or Gap Year', desc:'Taking extended time out — a year off, extended travel, a personal project, or simply space to think. What would you do if money wasn\'t a constraint?'},
+  {id:'nc', stage:'aspirations',icon:'🌿',title:'Living Close to Nature',       desc:'Countryside, coast, mountains — an environment that restores you. Moving to where you feel most alive, even if it means a different way of working.'},
+  {id:'xp', stage:'aspirations',icon:'🎭',title:'Collecting Experiences, Not Things',desc:'Deliberately choosing to spend on experiences — travel, concerts, dinners, adventures — over accumulating possessions. Memories over material.'},
+  {id:'sl', stage:'aspirations',icon:'🌅',title:'A Slower Pace of Life',        desc:'Stepping off the treadmill. Working less, earning enough, and living more intentionally. What would simplifying actually look like for you?'},
+  {id:'dh', stage:'aspirations',icon:'🏛️',title:'A Dream Home',                 desc:'A home you truly love — not just practical, but beautiful, spacious, in the right place. Somewhere that feels like an expression of who you are.'},
+  {id:'crp',stage:'aspirations',icon:'🎸',title:'Creative Pursuits',            desc:'Writing a book, recording music, building something with your hands, painting, performing — funding the creative life you\'ve always wanted to live.'},
+  {id:'li2',stage:'aspirations',icon:'💻',title:'Location Independence',        desc:'The ability to live and work from anywhere — a different city, country, or timezone. Work that travels with you, not the other way around.'},
+  {id:'rp', stage:'afterwork',  icon:'🗓️',title:'Choosing When to Stop Working',desc:'When do you actually want to stop working — fully or gradually? What age feels right, and what would make it possible earlier than you think?'},
+  {id:'ta', stage:'afterwork',  icon:'✈️',title:'Travel & New Experiences',     desc:'The trips, adventures and discoveries you want to fill your time with — while you\'re fit, energetic and free to go wherever the world takes you.'},
+  {id:'ec', stage:'afterwork',  icon:'🎨',title:'An Encore Career or Passion',  desc:'Moving from your main career into something fulfilling — consultancy, part-time work, a creative pursuit, or a cause you\'ve always cared about.'},
+  {id:'ds', stage:'afterwork',  icon:'🔄',title:'Downsizing & Simplifying',     desc:'Moving to a home that fits your life in this chapter — releasing equity, reducing maintenance, and freeing up time and money for what matters more.'},
+  {id:'aw1',stage:'afterwork',  icon:'🏃',title:'Staying Active & Purposeful',  desc:'Keeping your mind and body sharp — sport, exercise, learning, clubs, projects. What keeps you energised, engaged and looking forward to each day?'},
+  {id:'aw2',stage:'afterwork',  icon:'👨‍👩‍👧‍👦',title:'Time With Family',             desc:'Being genuinely present — for grandchildren, for adult children, for the people you love most. What does quality time with family look like in this chapter?'},
+  {id:'aw3',stage:'afterwork',  icon:'🌱',title:'Giving Back & Volunteering',   desc:'Offering your skills, time and experience to a cause or community. Many people find this one of the most rewarding ways to spend the freedom they\'ve built.'},
+  {id:'aw4',stage:'afterwork',  icon:'🌅',title:'A New Daily Rhythm',           desc:'What does a perfect Monday look like when you no longer have to work? Designing a routine that brings you energy, structure and joy is worth thinking about now.'},
+  {id:'aw5',stage:'afterwork',  icon:'🎉',title:'Making Memories Together',     desc:'Family holidays, milestone celebrations, reunion trips — experiences that bring everyone together and create stories that last across generations.'},
+  {id:'ri', stage:'retirement', icon:'💷',title:'Retirement Income Target',     incomeSlider:true, desc:'How much income do you want in retirement, in today\'s money? This is the single most important number in your retirement plan — and most people have never named it.'},
+  {id:'rr', stage:'retirement', icon:'📅',title:'Retirement Age & Timeline',    desc:'When do you plan to fully stop — and is there a phased route there? Understanding your timeline shapes everything: how much to save, how long your money needs to last.'},
+  {id:'po', stage:'retirement', icon:'🎯',title:'Pension Optimisation',         desc:'Maximising your pension pot and planning how to draw it down tax-efficiently — balancing lump sums, income drawdown, and annuity options throughout retirement.'},
+  {id:'mf', stage:'retirement', icon:'🏆',title:'Mortgage Free by Retirement',  desc:'Eliminating your mortgage before you stop working removes your biggest monthly cost, dramatically reducing the income you need and the savings required.'},
+  {id:'sp', stage:'retirement', icon:'🏛️',title:'State Pension Planning',       desc:'Understanding your State Pension entitlement, filling gaps in your NI record, and knowing how it fits into your broader retirement income picture.'},
+  {id:'cp', stage:'retirement', icon:'🩺',title:'Care & Health Planning',       desc:'Planning ahead for potential long-term care costs, health needs and reduced independence in older age — protecting your wealth, your dignity and your choices.'},
+  {id:'kw', stage:'retirement', icon:'📈',title:'Keeping Wealth Working',       desc:'Not simply spending down your pot — staying intelligently invested through retirement so your wealth keeps growing and outlasts you. Avoiding the trap of excessive caution.'},
+  {id:'ip3',stage:'retirement', icon:'🛡️',title:'Inflation Protection',         desc:'Ensuring your retirement income keeps pace with the cost of living over 20–30+ years. The difference between inflation-proofed and fixed income is enormous over a long retirement.'},
+  {id:'ci', stage:'legacy',     icon:'🎁',title:'Children\'s Inheritance',      desc:'Plan how to transfer wealth to your children in a tax-efficient way — helping with deposits, education, or their financial journey.'},
+  {id:'gc', stage:'legacy',     icon:'⭐',title:'Grandchildren\'s Future',      desc:'Set up JISAs, trusts, or gifting strategies to support your grandchildren\'s financial futures from an early stage.'},
+  {id:'ep', stage:'legacy',     icon:'📜',title:'Estate & IHT Planning',        desc:'Minimise inheritance tax and ensure your estate passes to the right people in the way you intend.'},
+  {id:'cw', stage:'legacy',     icon:'🤝',title:'Charitable Giving',            desc:'Build charitable giving into your financial plan — whether during your lifetime or as a bequest in your will.'},
+  {id:'bsl',stage:'legacy',     icon:'🏛️',title:'Business Succession',          desc:'Plan the transition or sale of your business in a way that maximises value and secures your legacy.'},
+  {id:'fv', stage:'legacy',     icon:'🧭',title:'Family Values & Mission',      desc:'Define what you want your wealth to stand for and create a family mission or values statement to guide future generations.'},
+  {id:'dv1',stage:'drivers',    icon:'🦅',title:'Freedom & Autonomy',           desc:'Making choices on your own terms — your time, your direction, your decisions. What does true freedom look like in your life, and what would it take to get there?'},
+  {id:'dv2',stage:'drivers',    icon:'⚓',title:'Security & Peace of Mind',     desc:'Knowing with certainty that you and those you love are protected, whatever happens. Is this your deepest financial driver — to never feel financially vulnerable?'},
+  {id:'dv3',stage:'drivers',    icon:'🌱',title:'Making a Difference',          desc:'Using your success to improve the lives of others — your family, your community, your cause. What impact do you want your money and your life to have on the world?'},
+  {id:'dv4',stage:'drivers',    icon:'👁️',title:'Being a Role Model',           desc:'Showing your children, peers, or community what\'s possible — demonstrating that hard work, good values, and smart decisions create a life worth living.'},
+  {id:'dv5',stage:'drivers',    icon:'🏔️',title:'Achievement & Ambition',       desc:'Setting bold goals and reaching them. The satisfaction of building something significant. Is striving and achieving a core part of who you are and how you measure success?'},
+  {id:'dv6',stage:'drivers',    icon:'🫶',title:'Generosity & Giving',          desc:'Being someone who gives freely and abundantly — to family, to strangers, to causes. Does the ability to be generous motivate how much you want to accumulate?'},
+  {id:'dv7',stage:'drivers',    icon:'🤗',title:'Connection & Belonging',       desc:'Deep relationships, community, roots. Feeling at home somewhere and with someone. How much of your financial planning is really about protecting the people you love most?'},
+  {id:'dv8',stage:'drivers',    icon:'🌀',title:'Continuous Growth',            desc:'Always learning, evolving, reinventing yourself. You\'re not interested in coasting — you want your life and wealth to keep expanding. What does growth mean to you personally?'},
+  {id:'dv9',stage:'drivers',    icon:'🥇',title:'Recognition & Respect',        desc:'Being known for excellence, contribution, or success. Some people are motivated by recognition — there\'s no shame in that. Does being seen and respected drive your ambitions?'},
+  {id:'dv10',stage:'drivers',   icon:'☯️',title:'Simplicity & Contentment',     desc:'Finding deep satisfaction in enough — not always chasing more. If you had everything you truly needed, would you stop? What does \'enough\' look like for you?'},
+  {id:'dv11',stage:'drivers',   icon:'🧭',title:'Adventure & Curiosity',        desc:'Staying alive to the world — trying new things, seeking new experiences, refusing to settle into routine. How much of your financial ambition is about staying free to say yes?'},
+  {id:'dv12',stage:'drivers',   icon:'🎮',title:'Control & Self-Determination', desc:'Being the master of your own destiny — no dependence on employers, lenders, or luck. Is a deep desire for control and independence one of the biggest forces behind your financial decisions?'},
+  {id:'dv13',stage:'drivers',   icon:'🌞',title:'Wellbeing & Vitality',         desc:'Your health — physical, mental, emotional — as the foundation for everything else. Do you see investing in your wellbeing as a financial priority, not a luxury?'},
+  {id:'dv14',stage:'drivers',   icon:'🪨',title:'Fear of Scarcity',             desc:'A background fear of losing it all, falling behind, or ending up without enough. Many financial decisions are shaped by this. Acknowledging it can be the first step to planning beyond it.'},
+  {id:'dv15',stage:'drivers',   icon:'🔥',title:'Proving Yourself',             desc:'A drive to show what you\'re capable of — to yourself or others. Sometimes rooted in where you started or what was expected of you. A powerful motivator, but worth understanding deeply.'},
+  {id:'dv16',stage:'drivers',   icon:'💎',title:'Status & Visible Success',     desc:'Homes, cars, holidays, schools — the visible signs of success. Honest acknowledgement of this helps create a financial plan that works for the real you, not just who you think you should be.'},
+];
+
+// Headline (quick) mode — 2-3 representative goals per stage
+const HEADLINE_IDS = new Set([
+  // Foundation
+  'ef','ps','fp',
+  // Building Wealth
+  'ip','te','fi',
+  // Family & Protection
+  'li','fam','ce',
+  // Life Aspirations
+  'bt','mfs','dh',
+  // Life After Work
+  'rp','ta','aw2',
+  // Retirement
+  'ri','po','mf',
+  // Legacy
+  'ci','ep','cw',
+  // What Drives You
+  'dv1','dv2','dv3','dv10',
+]);
+
+const GOAL_MAP=Object.fromEntries(GOALS.map(g=>[g.id,g]));
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+
+let S={
+  screen:'welcome', // welcome | modeselect | journey | mygoals
+  mode:'detailed',   // 'headline' | 'detailed'
+  step:0,           // 0..7 index into STAGES
+  expanded:null,
+  selected:{},
+  order:[],
+  starred:[],
+  retirementIncome:3000,
+};
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function fmt(n){return Number(n).toLocaleString('en-GB')}
+
+function updateHeader(){
+  const n=S.order.length;
+  const dot=document.getElementById('goals-dot');
+  const btn=document.getElementById('btn-mygoals');
+  dot.style.display=n>0?'flex':'none';
+  dot.textContent=n;
+  btn.textContent=n>0?'My Goals ('+n+')':'My Goals';
+  const prog=document.getElementById('header-progress');
+  if(S.screen==='journey'){
+    prog.style.display='block';
+    document.getElementById('progress-label').textContent='Step '+(S.step+1)+' of '+STAGES.length;
+    document.getElementById('progress-fill').style.width=(((S.step+1)/STAGES.length)*100)+'%';
+  } else {
+    prog.style.display='none';
+  }
+}
+
+function showScreen(name){
+  document.getElementById('welcome').style.display=name==='welcome'?'flex':'none';
+  document.getElementById('modeselect').style.display=name==='modeselect'?'flex':'none';
+  document.getElementById('journey').style.display=name==='journey'?'block':'none';
+  document.getElementById('mygoals').style.display=name==='mygoals'?'block':'none';
+  S.screen=name;
+  updateHeader();
+}
+
+function showModeSelect(){
+  showScreen('modeselect');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function selectMode(m){
+  S.mode=m;
+  document.getElementById('mode-headline').classList.toggle('selected',m==='headline');
+  document.getElementById('mode-detailed').classList.toggle('selected',m==='detailed');
+}
+
+function startSelectedMode(){
+  // Reset any prior selections when starting fresh
+  S.selected={}; S.order=[]; S.starred=[]; S.expanded=null; S.step=0;
+  beginJourney();
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────────────
+
+function beginJourney(){
+  S.step=0; S.expanded=null;
+  showScreen('journey');
+  renderJourneyStep();
+}
+
+function goNext(){
+  if(S.step<STAGES.length-1){
+    S.step++; S.expanded=null;
+    renderJourneyStep();
+    updateHeader();
+    window.scrollTo({top:0,behavior:'smooth'});
+  } else {
+    showMyGoals();
+  }
+}
+
+function goBack(){
+  if(S.step>0){
+    S.step--; S.expanded=null;
+    renderJourneyStep();
+    updateHeader();
+    window.scrollTo({top:0,behavior:'smooth'});
+  } else {
+    showScreen('welcome');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+}
+
+function jumpToStep(i){
+  S.step=i; S.expanded=null;
+  showScreen('journey');
+  renderJourneyStep();
+  updateHeader();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showMyGoals(){
+  showScreen('mygoals');
+  renderMyGoals();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ─── RENDER JOURNEY ──────────────────────────────────────────────────────────
+
+function renderJourneyStep(){
+  const stage=STAGES[S.step];
+  const goals=GOALS.filter(g=>g.stage===stage.id&&(S.mode==='detailed'||HEADLINE_IDS.has(g.id)));
+  const isLast=S.step===STAGES.length-1;
+  const banner=BANNERS[stage.id];
+
+  // Pips
+  const pips=STAGES.map((s,i)=>{
+    const hasGoals=S.order.some(id=>GOAL_MAP[id].stage===s.id);
+    let cls='stage-pip';
+    if(i<S.step)cls+=' done'+(hasGoals?' has-goals':'');
+    else if(i===S.step)cls+=' active';
+    return `<div class="${cls}" onclick="jumpToStep(${i})" title="${esc(s.label)}"></div>`;
+  }).join('');
+  document.getElementById('stage-pips').innerHTML=pips;
+  document.getElementById('stage-step-label').textContent=stage.label;
+
+  // Back/Next labels
+  document.getElementById('btn-back').textContent=S.step===0?'← Welcome':'← Back';
+  document.getElementById('btn-next').textContent=isLast?'Review My Goals →':'Next →';
+
+  // Banner
+  const bannerHtml=banner
+    ?`<div class="stage-banner" style="background:${stage.light};border-left-color:${stage.color};color:${stage.color};display:block">${banner}</div>`:'';
+
+  // Cards
+  const cards=goals.map(g=>renderGoalCard(g,stage)).join('');
+
+  document.getElementById('journey-content').innerHTML=`
+    <div class="stage-header">
+      <h2 class="serif stage-title">${esc(stage.label)}</h2>
+      <p class="stage-desc">${esc(stage.desc)}</p>
+    </div>
+    ${bannerHtml}
+    <div class="goals-grid">${cards}</div>`;
+}
+
+function renderGoalCard(g,stage){
+  const isSel=S.selected[g.id]!==undefined;
+  const isExp=S.expanded===g.id;
+  const notes=isSel?(S.selected[g.id]||''):'';
+  const selBadge=isSel?`<span class="selected-badge" style="background:${stage.color};display:inline-block">Selected</span>`:'';
+  const barBtnStyle=isSel?`background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;`:`background:${stage.color}18;color:${stage.color};border:1px solid ${stage.color};`;
+  const barBtnText=isSel?'Remove':'This matters to me';
+  const notesLink=isSel&&!isExp?`<button class="btn-notes-link" onclick="toggleExpand('${g.id}')">Add notes ›</button>`:'';
+  const expanded=isExp?(g.incomeSlider?renderIncomeSlider(g,stage,isSel,notes):renderStandardExpanded(g,stage,isSel,notes)):'';
+  return `
+    <div class="goal-card${isSel?' selected':''}${isExp?' open':''}" id="card-${g.id}"
+      style="${isSel?`border-color:${stage.color};box-shadow:0 0 0 2px ${stage.color}22;`:''}">
+      <div class="goal-card-top" onclick="toggleExpand('${g.id}')">
+        <div class="goal-card-top-row">
+          <span class="goal-icon">${g.icon}</span>
+          <div class="goal-card-meta">${selBadge}<span class="expand-arrow">›</span></div>
+        </div>
+        <h3 class="serif goal-title">${esc(g.title)}</h3>
+        <p class="goal-desc-text">${esc(g.desc)}</p>
+      </div>
+      <div class="goal-card-expanded">${expanded}</div>
+      <div class="goal-card-bar">
+        <button class="btn-select" style="${barBtnStyle}" onclick="toggleSelect('${g.id}')">${barBtnText}</button>
+        ${notesLink}
+      </div>
+    </div>`;
+}
+
+function renderStandardExpanded(g,stage,isSel,notes){
+  const s=isSel?`background:#fee2e2;color:#991b1b;`:`background:${stage.color};color:white;`;
+  const t=isSel?'Remove from my goals':'This matters to me →';
+  return `<label class="field-label">Your notes &amp; thoughts</label>
+    <textarea id="notes-${g.id}" rows="3" style="margin-bottom:12px" ${!isSel?'disabled':''}
+      placeholder="${isSel?'Add your personal thoughts, amounts, timelines…':'Select this goal to add notes'}"
+      oninput="updateNote('${g.id}',this.value)">${esc(notes)}</textarea>
+    <button class="btn-primary" style="${s}" onclick="toggleSelect('${g.id}')">${t}</button>`;
+}
+
+function renderIncomeSlider(g,stage,isSel,notes){
+  const v=S.retirementIncome;
+  const benches=[
+    {label:'Basic',    amount:1400,note:'Covers essentials, limited extras'},
+    {label:'Moderate', amount:2600,note:'Comfortable, some luxuries'},
+    {label:'Comfortable',amount:3600,note:'Financial freedom &amp; flexibility'},
+  ];
+  const btns=benches.map(b=>{
+    const a=v===b.amount;
+    return `<button class="benchmark-btn${a?' active':''}"
+      style="${a?`border-color:${stage.color};background:${stage.color}14;`:''}"
+      onclick="setIncome(${b.amount})">
+      <div class="benchmark-label" style="color:${stage.color}">${b.label}</div>
+      <div class="benchmark-amount">£${fmt(b.amount)}</div>
+      <div class="benchmark-note">${b.note}</div>
+    </button>`;
+  }).join('');
+  const s=isSel?`background:#fee2e2;color:#991b1b;`:`background:${stage.color};color:white;`;
+  const t=isSel?'Remove from my goals':'This matters to me →';
+  return `<label class="field-label">Monthly income in today's money</label>
+    <div class="income-display">
+      <span class="income-amount" id="income-monthly" style="color:${stage.color}">£${fmt(v)}</span>
+      <span class="income-per" id="income-annual">/ month · £${fmt(v*12)} / year</span>
+    </div>
+    <input type="range" min="500" max="15000" step="100" value="${v}" style="margin-bottom:16px" oninput="setIncome(this.value)">
+    <div class="benchmark-grid">${btns}</div>
+    <p class="income-footnote">Benchmarks based on the PLSA Retirement Living Standards. Net figures in today's money for a single person — your adviser will model your specific position.</p>
+    <label class="field-label">Notes &amp; context</label>
+    <textarea id="notes-${g.id}" rows="2" style="margin-bottom:12px" ${!isSel?'disabled':''}
+      placeholder="${isSel?'What does this income need to cover?':'Select this goal to add notes'}"
+      oninput="updateNote('${g.id}',this.value)">${esc(notes)}</textarea>
+    <button class="btn-primary" style="${s}" onclick="toggleSelect('${g.id}')">${t}</button>`;
+}
+
+// ─── RENDER MY GOALS ─────────────────────────────────────────────────────────
+
+function renderMyGoals(){
+  if(S.order.length===0){
+    document.getElementById('mygoals-content').innerHTML=`
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h2 class="serif empty-title">No goals selected yet</h2>
+        <p class="empty-text">Work through the journey to discover what matters most to you</p>
+        <button class="btn-gold" onclick="beginJourney()">Start Your Journey →</button>
+      </div>`;
+    return;
+  }
+  const MAX_STARS=5;
+  const starCount=S.starred.length;
+  // Build ordered list: starred first (in starred order), then unstarred (in drag order)
+  const starredIds=S.starred.filter(id=>S.order.includes(id));
+  const unstarredIds=S.order.filter(id=>!S.starred.includes(id));
+  const displayOrder=[...starredIds,...unstarredIds];
+
+  function buildCard(id,displayIdx){
+    const g=GOAL_MAP[id];
+    const stg=STAGE_MAP[g.stage];
+    const notes=S.selected[id]||'';
+    const isStarred=S.starred.includes(id);
+    const isFirst=displayIdx===0, isLast=displayIdx===displayOrder.length-1;
+    const canStar=isStarred||(starCount<MAX_STARS);
+    const starClass='star-btn'+(isStarred?' starred':(!canStar?' maxed':''));
+    const starTitle=isStarred?'Remove from top priorities':(canStar?'Promote to top priority':'Top 5 full — remove a star first');
+    const incomeHL=g.incomeSlider?`
+      <div class="income-highlight" style="background:${stg.color}12;border-left-color:${stg.color};margin-bottom:8px">
+        <span class="income-hl-val" style="color:${stg.color}">Target: £${fmt(S.retirementIncome)}/month · £${fmt(S.retirementIncome*12)}/year</span>
+        <span class="income-hl-label">in today's money</span>
+      </div>`:'';
+    return `<div class="priority-card" draggable="true" data-id="${id}"
+      ondragstart="onDragStart(event,'${id}')"
+      ondragover="onDragOver(event)"
+      ondragleave="onDragLeave(event)"
+      ondrop="onDrop(event,'${id}')"
+      ondragend="onDragEnd(event)">
+      <div class="rank-col">
+        <span class="rank-badge">${displayIdx+1}</span>
+        <div class="drag-handle" title="Drag to reorder">⠿</div>
+        <button class="rank-btn" onclick="moveUpDisplay(${displayIdx})" ${isFirst?'disabled':''}>↑</button>
+        <button class="rank-btn" onclick="moveDownDisplay(${displayIdx})" ${isLast?'disabled':''}>↓</button>
+      </div>
+      <div class="priority-content">
+        <div class="priority-top">
+          <span class="priority-goal-icon">${g.icon}</span>
+          <span class="serif priority-title">${esc(g.title)}</span>
+          <span class="stage-pill" style="background:${stg.light};color:${stg.color}">${esc(stg.label)}</span>
+        </div>
+        <p class="priority-desc">${esc(g.desc)}</p>
+        ${incomeHL}
+        <label class="field-label">Notes &amp; Thoughts</label>
+        <textarea rows="2" placeholder="Add amounts, timelines, context…" oninput="updateNote('${id}',this.value)">${esc(notes)}</textarea>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0">
+        <button class="${starClass}" title="${starTitle}" onclick="toggleStar('${id}')">${isStarred?'★':'☆'}</button>
+        <button class="remove-btn" onclick="removeGoal('${id}')">×</button>
+      </div>
+    </div>`;
+  }
+
+  let cards='';
+  if(starredIds.length>0){
+    cards+=starredIds.map((id,i)=>buildCard(id,i)).join('');
+    if(unstarredIds.length>0){
+      cards+=`<div class="starred-divider"><span class="starred-section-label">Other goals</span></div>`;
+    }
+    cards+=unstarredIds.map((id,i)=>buildCard(id,starredIds.length+i)).join('');
+  } else {
+    cards=displayOrder.map((id,i)=>buildCard(id,i)).join('');
+  }
+
+  document.getElementById('mygoals-content').innerHTML=`
+    <div class="mygoals-header">
+      <div>
+        <h2 class="serif mygoals-title">My Goals</h2>
+        <p class="mygoals-sub">Star your top priorities (max 5), drag to reorder, then save as a PDF.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-return" onclick="beginJourney()">← Continue Exploring</button>
+        <button class="btn-pdf" onclick="savePDF()">Save as PDF →</button>
+      </div>
+    </div>
+    <div class="priority-list">${cards}</div>
+    <div class="tip-box">💡 <strong>Tip:</strong> Click ☆ on any goal to star it and promote it to the top — maximum 5 stars. Drag the ⠿ handle or use ↑ ↓ to reorder within each section.</div>`;
+}
+
+// ─── ACTIONS ─────────────────────────────────────────────────────────────────
+
+function toggleExpand(id){
+  S.expanded=S.expanded===id?null:id;
+  if(S.screen==='journey') renderJourneyStep();
+}
+
+function toggleSelect(id){
+  if(S.selected[id]!==undefined){delete S.selected[id];S.order=S.order.filter(x=>x!==id)}
+  else{S.selected[id]='';S.order.push(id)}
+  updateHeader();
+  if(S.screen==='journey') renderJourneyStep();
+  else renderMyGoals();
+}
+
+function updateNote(id,val){S.selected[id]=val}
+
+function setIncome(val){
+  S.retirementIncome=Number(val);
+  const m=document.getElementById('income-monthly');
+  const a=document.getElementById('income-annual');
+  if(m) m.textContent='£'+fmt(S.retirementIncome);
+  if(a) a.textContent='/ month · £'+fmt(S.retirementIncome*12)+' / year';
+  const stg=STAGE_MAP['retirement'];
+  document.querySelectorAll('.benchmark-btn').forEach(btn=>{
+    const amt=parseInt(btn.querySelector('.benchmark-amount').textContent.replace(/[£,]/g,''));
+    const active=amt===S.retirementIncome;
+    btn.className='benchmark-btn'+(active?' active':'');
+    btn.style.borderColor=active?stg.color:'';
+    btn.style.background=active?stg.color+'14':'';
+  });
+  const slider=document.querySelector('input[type=range]');
+  if(slider) slider.value=S.retirementIncome;
+  document.querySelectorAll('.income-hl-val').forEach(el=>{
+    el.textContent='Target: £'+fmt(S.retirementIncome)+'/month · £'+fmt(S.retirementIncome*12)+'/year';
+  });
+}
+
+function moveUp(i){if(i===0)return;const o=[...S.order];[o[i-1],o[i]]=[o[i],o[i-1]];S.order=o;renderMyGoals();updateHeader()}
+function moveDown(i){if(i>=S.order.length-1)return;const o=[...S.order];[o[i],o[i+1]]=[o[i+1],o[i]];S.order=o;renderMyGoals();updateHeader()}
+function removeGoal(id){delete S.selected[id];S.order=S.order.filter(x=>x!==id);S.starred=S.starred.filter(x=>x!==id);renderMyGoals();updateHeader()}
+
+function moveUpDisplay(displayIdx){
+  const starredIds=S.starred.filter(id=>S.order.includes(id));
+  const unstarredIds=S.order.filter(id=>!S.starred.includes(id));
+  const displayOrder=[...starredIds,...unstarredIds];
+  if(displayIdx===0)return;
+  const id=displayOrder[displayIdx];
+  const prevId=displayOrder[displayIdx-1];
+  const isStarred=S.starred.includes(id);
+  const prevIsStarred=S.starred.includes(prevId);
+  // Move within same section
+  if(isStarred&&prevIsStarred){
+    const si=S.starred.indexOf(id);
+    const si2=S.starred.indexOf(prevId);
+    const s=[...S.starred];[s[si2],s[si]]=[s[si],s[si2]];S.starred=s;
+  } else if(!isStarred&&!prevIsStarred){
+    const oi=S.order.indexOf(id);
+    const oi2=S.order.indexOf(prevId);
+    const o=[...S.order];[o[oi2],o[oi]]=[o[oi],o[oi2]];S.order=o;
+  }
+  renderMyGoals();updateHeader();
+}
+
+function moveDownDisplay(displayIdx){
+  const starredIds=S.starred.filter(id=>S.order.includes(id));
+  const unstarredIds=S.order.filter(id=>!S.starred.includes(id));
+  const displayOrder=[...starredIds,...unstarredIds];
+  if(displayIdx>=displayOrder.length-1)return;
+  moveUpDisplay(displayIdx+1);
+}
+
+function toggleStar(id){
+  if(S.starred.includes(id)){
+    S.starred=S.starred.filter(x=>x!==id);
+  } else {
+    if(S.starred.length>=5)return;
+    S.starred.push(id);
+    // Move id to just after existing starred items in S.order
+    S.order=S.order.filter(x=>x!==id);
+    const insertPos=S.starred.length-1;
+    S.order.splice(insertPos,0,id);
+  }
+  renderMyGoals();updateHeader();
+}
+
+// ─── PDF ─────────────────────────────────────────────────────────────────────
+
+const PDF_LOGO_SRC="data:image/png;base64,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";
+
+function savePDF(){
+  const grouped=STAGES.map(s=>({...s,goals:S.order.map(id=>GOAL_MAP[id]).filter(g=>g&&g.stage===s.id)})).filter(s=>s.goals.length>0);
+  const date=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  const logoSrc=PDF_LOGO_SRC;
+  const sectionsHtml=grouped.map(s=>{
+    const goalsHtml=s.goals.map(g=>{
+      const rank=S.order.indexOf(g.id)+1;
+      const notes=S.selected[g.id];
+      const notesHtml=notes?`<div class="p-notes-label">My Notes</div><div class="p-notes-text">${esc(notes)}</div>`:'';
+      const incomeHtml=g.incomeSlider?`<div class="p-income-box">Retirement income target: £${fmt(S.retirementIncome)}/month · £${fmt(S.retirementIncome*12)}/year in today's money</div>`:'';
+      const isStarred=S.starred.includes(g.id);
+      const starLabel=isStarred?'<span class="p-star">★ Top Priority</span>':'';
+      return `<div class="p-goal"${isStarred?' style="border-left:3px solid #f5a623;border-radius:0 8px 8px 0;"':''}><div class="p-goal-head"><span>${g.icon}</span><span class="p-goal-title">${esc(g.title)}</span><span class="p-goal-rank">Priority #${rank}</span>${starLabel}</div><p class="p-goal-desc">${esc(g.desc)}</p>${incomeHtml}${notesHtml}</div>`;
+    }).join('');
+    return `<div class="p-stage-header">${esc(s.label)}</div>${goalsHtml}`;
+  }).join('');
+  document.getElementById('print-section').innerHTML=`
+    <div class="p-logo-bar"><img class="p-logo" src="${logoSrc}" alt="Finova Money"></div>
+    <p class="p-title">My Life Goals</p>
+    <p class="p-sub">Prepared with Finova Money &nbsp;|&nbsp; ${date}</p>
+    ${sectionsHtml}
+    <div class="p-footer">Finova Money Life Goals Planner — Confidential Client Document</div>`;
+  window.print();
+}
+
+
+// ─── DRAG AND DROP ───────────────────────────────────────────────────────────
+
+let dragId = null;
+
+function onDragStart(e, id) {
+  dragId = id;
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', id);
+  // Slight delay so the element doesn't disappear immediately
+  setTimeout(() => {
+    const el = document.querySelector(`[data-id="${id}"]`);
+    if (el) el.classList.add('dragging');
+  }, 0);
+}
+
+function onDragOver(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  const card = e.currentTarget;
+  if (card.dataset.id !== dragId) card.classList.add('drag-over');
+}
+
+function onDragLeave(e) {
+  e.currentTarget.classList.remove('drag-over');
+}
+
+function onDrop(e, targetId) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  if (!dragId || dragId === targetId) return;
+  const dragIsStarred = S.starred.includes(dragId);
+  const targetIsStarred = S.starred.includes(targetId);
+  // Only allow drop within same section
+  if (dragIsStarred !== targetIsStarred) { dragId=null; return; }
+  if (dragIsStarred) {
+    const arr = [...S.starred];
+    const fi = arr.indexOf(dragId), ti = arr.indexOf(targetId);
+    arr.splice(fi, 1); arr.splice(ti, 0, dragId);
+    S.starred = arr;
+  } else {
+    const arr = [...S.order];
+    const fi = arr.indexOf(dragId), ti = arr.indexOf(targetId);
+    arr.splice(fi, 1); arr.splice(ti, 0, dragId);
+    S.order = arr;
+  }
+  dragId = null;
+  renderMyGoals();
+  updateHeader();
+}
+
+function onDragEnd(e) {
+  e.currentTarget.classList.remove('dragging');
+  document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+  dragId = null;
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+updateHeader();
+</script>
+</body>
+</html>
